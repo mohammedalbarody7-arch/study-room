@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Study Room</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#FDFBF7;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+      color:#444;
+    }
+
+    .container{
+      width:90%;
+      max-width:420px;
+      background:#EAE8E4;
+      border-radius:30px;
+      padding:30px;
+      text-align:center;
+      position:relative;
+      box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    h1{
+      margin-top:10px;
+      font-size:32px;
+      color:#5b534d;
+    }
+
+    .timer{
+      font-size:65px;
+      margin:25px 0;
+      font-weight:bold;
+      color:#6b625c;
+    }
+
+    .buttons{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+    }
+
+    button{
+      border:none;
+      padding:12px 22px;
+      border-radius:15px;
+      cursor:pointer;
+      font-size:16px;
+      transition:0.3s;
+    }
+
+    .start{
+      background:#c6b8a8;
+      color:white;
+    }
+
+    .pause{
+      background:#9d8f80;
+      color:white;
+    }
+
+    button:hover{
+      transform:scale(1.05);
+    }
+
+    .online{
+      margin-top:20px;
+      color:#6d655f;
+      font-size:14px;
+    }
+
+    /* -------------------- */
+    /* Coffee */
+    /* -------------------- */
+
+    .coffee{
+      position:absolute;
+      top:-25px;
+      left:20px;
+      font-size:50px;
+    }
+
+    .steam{
+      position:absolute;
+      top:-15px;
+      left:25px;
+      width:8px;
+      height:35px;
+      background:rgba(255,255,255,0.5);
+      border-radius:50%;
+      filter:blur(3px);
+      animation:steam 3s infinite ease-in-out;
+    }
+
+    .steam2{
+      left:40px;
+      animation-delay:1s;
+    }
+
+    @keyframes steam{
+      0%{
+        transform:translateY(0) scale(1);
+        opacity:0.6;
+      }
+
+      100%{
+        transform:translateY(-25px) scale(1.5);
+        opacity:0;
+      }
+    }
+
+    /* -------------------- */
+    /* Plant */
+    /* -------------------- */
+
+    .plant{
+      position:absolute;
+      right:25px;
+      top:25px;
+      font-size:40px;
+      animation:plantMove 4s ease-in-out infinite;
+      transform-origin:bottom;
+    }
+
+    @keyframes plantMove{
+      0%{
+        transform:rotate(0deg);
+      }
+
+      50%{
+        transform:rotate(4deg);
+      }
+
+      100%{
+        transform:rotate(0deg);
+      }
+    }
+
+    /* -------------------- */
+    /* Cat */
+    /* -------------------- */
+
+    .cat{
+      font-size:55px;
+      margin-bottom:10px;
+      animation:catSleep 3s infinite ease-in-out;
+    }
+
+    @keyframes catSleep{
+
+      0%{
+        transform:translateY(0);
+      }
+
+      50%{
+        transform:translateY(4px);
+      }
+
+      100%{
+        transform:translateY(0);
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Coffee -->
+    <div class="coffee">
+      ☕
+      <div class="steam"></div>
+      <div class="steam steam2"></div>
+    </div>
+
+    <!-- Plant -->
+    <div class="plant">
+      🌱
+    </div>
+
+    <!-- Cat -->
+    <div class="cat">
+      🐈
+    </div>
+
+    <h1>Study Room</h1>
+
+    <div class="timer" id="timer">
+      25:00
+    </div>
+
+<div class="buttons">
+
+  <a href="room.html">
+
+    <button class="start">
+      Join Study Room
+    </button>
+
+  </a>
+
+</div>
+
+    <div class="online">
+      🟢 128 Students Online
+    </div>
+
+  </div>
+
+  <script>
+
+    let time = 25 * 60;
+    let timerRunning = false;
+    let interval;
+
+    function updateTimer(){
+
+      let minutes = Math.floor(time / 60);
+      let seconds = time % 60;
+
+      minutes = minutes < 10 ? "0" + minutes : minutes;
+      seconds = seconds < 10 ? "0" + seconds : seconds;
+
+      document.getElementById("timer").innerText =
+      `${minutes}:${seconds}`;
+    }
+
+    function startTimer(){
+
+      if(timerRunning) return;
+
+      timerRunning = true;
+
+      interval = setInterval(() => {
+
+        if(time > 0){
+
+          time--;
+          updateTimer();
+
+        }
+
+      },1000);
+
+    }
+
+    function pauseTimer(){
+
+      clearInterval(interval);
+      timerRunning = false;
+
+    }
+
+  </script>
+  
+
+</body>
+</html>

@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Live Study Room</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#FDFBF7;
+      color:#444;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    .container{
+      display:flex;
+      height:100vh;
+    }
+
+    /* ---------------- */
+    /* LEFT SIDE */
+    /* ---------------- */
+
+    .left{
+      flex:1;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+
+    .room-title{
+      background:#EAE8E4;
+      padding:20px;
+      border-radius:20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      box-shadow:0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .room-title h1{
+      font-size:28px;
+      color:#5b534d;
+    }
+
+    .online{
+      font-size:14px;
+      color:#777;
+    }
+
+    /* ---------------- */
+    /* CAMERA GRID */
+    /* ---------------- */
+
+    .camera-grid{
+      flex:1;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:15px;
+    }
+
+    .camera-card{
+      background:#EAE8E4;
+      border-radius:25px;
+      position:relative;
+      overflow:hidden;
+      min-height:220px;
+      box-shadow:0 5px 15px rgba(0,0,0,0.06);
+    }
+
+    video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    .user-name{
+      position:absolute;
+      bottom:10px;
+      left:10px;
+      background:rgba(0,0,0,0.4);
+      color:white;
+      padding:6px 12px;
+      border-radius:10px;
+      font-size:14px;
+    }
+
+    .fake-user{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100%;
+      font-size:60px;
+    }
+
+    /* ---------------- */
+    /* RIGHT SIDE */
+    /* ---------------- */
+
+    .right{
+      width:320px;
+      background:#EAE8E4;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      border-left:1px solid rgba(0,0,0,0.05);
+    }
+
+    .timer-box{
+      background:#FDFBF7;
+      border-radius:20px;
+      padding:20px;
+      text-align:center;
+    }
+
+    .timer{
+      font-size:50px;
+      font-weight:bold;
+      margin-top:10px;
+      color:#6b625c;
+    }
+
+    .buttons{
+      margin-top:15px;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+    }
+
+    button{
+      border:none;
+      padding:10px 18px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .start{
+      background:#c6b8a8;
+      color:white;
+    }
+
+    .pause{
+      background:#9d8f80;
+      color:white;
+    }
+
+    button:hover{
+      transform:scale(1.05);
+    }
+
+    /* ---------------- */
+    /* CHAT */
+    /* ---------------- */
+
+    .chat{
+      flex:1;
+      background:#FDFBF7;
+      border-radius:20px;
+      padding:15px;
+      overflow-y:auto;
+    }
+
+    .message{
+      background:#ece7df;
+      padding:10px;
+      border-radius:12px;
+      margin-bottom:10px;
+      font-size:14px;
+    }
+
+    .input-box{
+      display:flex;
+      gap:10px;
+    }
+
+    input{
+      flex:1;
+      padding:12px;
+      border:none;
+      border-radius:12px;
+      outline:none;
+      background:#FDFBF7;
+    }
+
+    .send{
+      background:#b8aa99;
+      color:white;
+      padding:12px 16px;
+    }
+
+    /* ---------------- */
+    /* EMOJIS */
+    /* ---------------- */
+
+    .floating{
+      position:absolute;
+      font-size:30px;
+      opacity:0.15;
+      animation:float 6s infinite ease-in-out;
+    }
+
+    .coffee{
+      top:30px;
+      left:50%;
+    }
+
+    .plant{
+      bottom:30px;
+      right:40px;
+      animation-delay:2s;
+    }
+
+    .cat{
+      bottom:50px;
+      left:30px;
+      animation-delay:1s;
+    }
+
+    @keyframes float{
+
+      0%{
+        transform:translateY(0px);
+      }
+
+      50%{
+        transform:translateY(-10px);
+      }
+
+      100%{
+        transform:translateY(0px);
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="floating coffee">☕</div>
+  <div class="floating plant">🌱</div>
+  <div class="floating cat">🐈</div>
+
+  <div class="container">
+
+    <!-- LEFT -->
+
+    <div class="left">
+
+      <div class="room-title">
+
+        <h1>📚 Live Study Room</h1>
+
+        <div class="online">
+          🟢 128 Students Online
+        </div>
+
+      </div>
+
+      <!-- CAMERA GRID -->
+
+      <div class="camera-grid">
+
+        <!-- YOUR CAMERA -->
+
+        <div class="camera-card">
+
+          <video id="video" autoplay muted></video>
+
+          <div class="user-name">
+            You
+          </div>
+
+        </div>
+
+        <!-- FAKE USERS -->
+
+        <div class="camera-card">
+          <div class="fake-user">😴</div>
+
+          <div class="user-name">
+            Sara
+          </div>
+        </div>
+
+        <div class="camera-card">
+          <div class="fake-user">📖</div>
+
+          <div class="user-name">
+            Omar
+          </div>
+        </div>
+
+        <div class="camera-card">
+          <div class="fake-user">☕</div>
+
+          <div class="user-name">
+            Lina
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+
+    <div class="right">
+
+      <!-- TIMER -->
+
+      <div class="timer-box">
+
+        <h2>Pomodoro</h2>
+
+        <div class="timer" id="timer">
+          25:00
+        </div>
+
+        <div class="buttons">
+
+          <button class="start" onclick="startTimer()">
+            Start
+          </button>
+
+          <button class="pause" onclick="pauseTimer()">
+            Pause
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CHAT -->
+
+      <div class="chat" id="chat">
+
+        <div class="message">
+          📚 Sara: good luck everyone
+        </div>
+
+        <div class="message">
+          ☕ Omar: focus time!
+        </div>
+
+      </div>
+
+      <!-- INPUT -->
+
+      <div class="input-box">
+
+        <input
+        type="text"
+        id="messageInput"
+        placeholder="Type a message..."
+        />
+
+        <button class="send" onclick="sendMessage()">
+          Send
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ---------------- */
+    /* CAMERA */
+    /* ---------------- */
+
+    const video = document.getElementById("video");
+
+    navigator.mediaDevices.getUserMedia({
+      video:true,
+      audio:false
+    })
+
+    .then(stream => {
+      video.srcObject = stream;
+    })
+
+    .catch(error => {
+      alert("Camera access denied");
+    });
+
+    /* ---------------- */
+    /* TIMER */
+    /* ---------------- */
+
+    let time = 25 * 60;
+    let timerRunning = false;
+    let interval;
+
+    function updateTimer(){
+
+      let minutes = Math.floor(time / 60);
+      let seconds = time % 60;
+
+      minutes = minutes < 10 ? "0" + minutes : minutes;
+      seconds = seconds < 10 ? "0" + seconds : seconds;
+
+      document.getElementById("timer").innerText =
+      `${minutes}:${seconds}`;
+
+    }
+
+    function startTimer(){
+
+      if(timerRunning) return;
+
+      timerRunning = true;
+
+      interval = setInterval(() => {
+
+        if(time > 0){
+
+          time--;
+          updateTimer();
+
+        }
+
+      },1000);
+
+    }
+
+    function pauseTimer(){
+
+      clearInterval(interval);
+      timerRunning = false;
+
+    }
+
+    /* ---------------- */
+    /* CHAT */
+    /* ---------------- */
+
+    function sendMessage(){
+
+      let input =
+      document.getElementById("messageInput");
+
+      let chat =
+      document.getElementById("chat");
+
+      if(input.value.trim() !== ""){
+
+        let div =
+        document.createElement("div");
+
+        div.classList.add("message");
+
+        div.innerHTML =
+        "🧑 You: " + input.value;
+
+        chat.appendChild(div);
+
+        input.value = "";
+
+        chat.scrollTop = chat.scrollHeight;
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Live Study Room</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#FDFBF7;
+      color:#444;
+      height:100vh;
+      overflow:hidden;
+    }
+
+    .container{
+      display:flex;
+      height:100vh;
+    }
+
+    /* ---------------- */
+    /* LEFT SIDE */
+    /* ---------------- */
+
+    .left{
+      flex:1;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+
+    .room-title{
+      background:#EAE8E4;
+      padding:20px;
+      border-radius:20px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      box-shadow:0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .room-title h1{
+      font-size:28px;
+      color:#5b534d;
+    }
+
+    .online{
+      font-size:14px;
+      color:#777;
+    }
+
+    /* ---------------- */
+    /* CAMERA GRID */
+    /* ---------------- */
+
+    .camera-grid{
+      flex:1;
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:15px;
+    }
+
+    .camera-card{
+      background:#EAE8E4;
+      border-radius:25px;
+      position:relative;
+      overflow:hidden;
+      min-height:220px;
+      box-shadow:0 5px 15px rgba(0,0,0,0.06);
+    }
+
+    video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    }
+
+    .user-name{
+      position:absolute;
+      bottom:10px;
+      left:10px;
+      background:rgba(0,0,0,0.4);
+      color:white;
+      padding:6px 12px;
+      border-radius:10px;
+      font-size:14px;
+    }
+
+    .fake-user{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100%;
+      font-size:60px;
+    }
+
+    /* ---------------- */
+    /* RIGHT SIDE */
+    /* ---------------- */
+
+    .right{
+      width:320px;
+      background:#EAE8E4;
+      padding:20px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      border-left:1px solid rgba(0,0,0,0.05);
+    }
+
+    .timer-box{
+      background:#FDFBF7;
+      border-radius:20px;
+      padding:20px;
+      text-align:center;
+    }
+
+    .timer{
+      font-size:50px;
+      font-weight:bold;
+      margin-top:10px;
+      color:#6b625c;
+    }
+
+    .buttons{
+      margin-top:15px;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+    }
+
+    button{
+      border:none;
+      padding:10px 18px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .start{
+      background:#c6b8a8;
+      color:white;
+    }
+
+    .pause{
+      background:#9d8f80;
+      color:white;
+    }
+
+    button:hover{
+      transform:scale(1.05);
+    }
+
+    /* ---------------- */
+    /* CHAT */
+    /* ---------------- */
+
+    .chat{
+      flex:1;
+      background:#FDFBF7;
+      border-radius:20px;
+      padding:15px;
+      overflow-y:auto;
+    }
+
+    .message{
+      background:#ece7df;
+      padding:10px;
+      border-radius:12px;
+      margin-bottom:10px;
+      font-size:14px;
+    }
+
+    .input-box{
+      display:flex;
+      gap:10px;
+    }
+
+    input{
+      flex:1;
+      padding:12px;
+      border:none;
+      border-radius:12px;
+      outline:none;
+      background:#FDFBF7;
+    }
+
+    .send{
+      background:#b8aa99;
+      color:white;
+      padding:12px 16px;
+    }
+
+    /* ---------------- */
+    /* EMOJIS */
+    /* ---------------- */
+
+    .floating{
+      position:absolute;
+      font-size:30px;
+      opacity:0.15;
+      animation:float 6s infinite ease-in-out;
+    }
+
+    .coffee{
+      top:30px;
+      left:50%;
+    }
+
+    .plant{
+      bottom:30px;
+      right:40px;
+      animation-delay:2s;
+    }
+
+    .cat{
+      bottom:50px;
+      left:30px;
+      animation-delay:1s;
+    }
+
+    @keyframes float{
+
+      0%{
+        transform:translateY(0px);
+      }
+
+      50%{
+        transform:translateY(-10px);
+      }
+
+      100%{
+        transform:translateY(0px);
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="floating coffee">☕</div>
+  <div class="floating plant">🌱</div>
+  <div class="floating cat">🐈</div>
+
+  <div class="container">
+
+    <!-- LEFT -->
+
+    <div class="left">
+
+      <div class="room-title">
+
+        <h1>📚 Live Study Room</h1>
+
+        <div class="online">
+          🟢 128 Students Online
+        </div>
+
+      </div>
+
+      <!-- CAMERA GRID -->
+
+      <div class="camera-grid">
+
+        <!-- YOUR CAMERA -->
+
+        <div class="camera-card">
+
+          <video id="video" autoplay muted></video>
+
+          <div class="user-name">
+            You
+          </div>
+
+        </div>
+
+        <!-- FAKE USERS -->
+
+        <div class="camera-card">
+          <div class="fake-user">😴</div>
+
+          <div class="user-name">
+            Sara
+          </div>
+        </div>
+
+        <div class="camera-card">
+          <div class="fake-user">📖</div>
+
+          <div class="user-name">
+            Omar
+          </div>
+        </div>
+
+        <div class="camera-card">
+          <div class="fake-user">☕</div>
+
+          <div class="user-name">
+            Lina
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- RIGHT -->
+
+    <div class="right">
+
+      <!-- TIMER -->
+
+      <div class="timer-box">
+
+        <h2>Pomodoro</h2>
+
+        <div class="timer" id="timer">
+          25:00
+        </div>
+
+        <div class="buttons">
+
+          <button class="start" onclick="startTimer()">
+            Start
+          </button>
+
+          <button class="pause" onclick="pauseTimer()">
+            Pause
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- CHAT -->
+
+      <div class="chat" id="chat">
+
+        <div class="message">
+          📚 Sara: good luck everyone
+        </div>
+
+        <div class="message">
+          ☕ Omar: focus time!
+        </div>
+
+      </div>
+
+      <!-- INPUT -->
+
+      <div class="input-box">
+
+        <input
+        type="text"
+        id="messageInput"
+        placeholder="Type a message..."
+        />
+
+        <button class="send" onclick="sendMessage()">
+          Send
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    /* ---------------- */
+    /* CAMERA */
+    /* ---------------- */
+
+    const video = document.getElementById("video");
+
+    navigator.mediaDevices.getUserMedia({
+      video:true,
+      audio:false
+    })
+
+    .then(stream => {
+      video.srcObject = stream;
+    })
+
+    .catch(error => {
+      alert("Camera access denied");
+    });
+
+    /* ---------------- */
+    /* TIMER */
+    /* ---------------- */
+
+    let time = 25 * 60;
+    let timerRunning = false;
+    let interval;
+
+    function updateTimer(){
+
+      let minutes = Math.floor(time / 60);
+      let seconds = time % 60;
+
+      minutes = minutes < 10 ? "0" + minutes : minutes;
+      seconds = seconds < 10 ? "0" + seconds : seconds;
+
+      document.getElementById("timer").innerText =
+      `${minutes}:${seconds}`;
+
+    }
+
+    function startTimer(){
+
+      if(timerRunning) return;
+
+      timerRunning = true;
+
+      interval = setInterval(() => {
+
+        if(time > 0){
+
+          time--;
+          updateTimer();
+
+        }
+
+      },1000);
+
+    }
+
+    function pauseTimer(){
+
+      clearInterval(interval);
+      timerRunning = false;
+
+    }
+
+    /* ---------------- */
+    /* CHAT */
+    /* ---------------- */
+
+    function sendMessage(){
+
+      let input =
+      document.getElementById("messageInput");
+
+      let chat =
+      document.getElementById("chat");
+
+      if(input.value.trim() !== ""){
+
+        let div =
+        document.createElement("div");
+
+        div.classList.add("message");
+
+        div.innerHTML =
+        "🧑 You: " + input.value;
+
+        chat.appendChild(div);
+
+        input.value = "";
+
+        chat.scrollTop = chat.scrollHeight;
+
+      }
+
+    }
+
+  </script>
+
+</body>
+</html>
